@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تۆماری ئۆتۆمبێل</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--surface:#fff;--ink:#15202e;--muted:#5d6b7c;--line:#d5dbe3;--brand:#0b5fa5;--brand-ink:#fff;--sign:#f5c400;--danger:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141c;--surface:#18212d;--ink:#eaf0f7;--muted:#9aa8b9;--line:#2b3746;--brand:#4aa3ea;--brand-ink:#08121c;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141c;--surface:#18212d;--ink:#eaf0f7;--muted:#9aa8b9;--line:#2b3746;--brand:#4aa3ea;--brand-ink:#08121c;--danger:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:20px;font-weight:800;margin:6px 0 12px;display:flex;align-items:center;gap:10px}
+h1 i{display:inline-block;width:12px;height:26px;background:var(--sign);border-radius:3px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.tabs button{padding:11px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;border-radius:10px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+input,select{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--sign);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row label{margin-top:12px}
+.save{width:100%;margin-top:18px;padding:14px;font:inherit;font-weight:800;font-size:17px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;cursor:pointer}
+.msg{margin-top:10px;font-weight:600;color:var(--brand);min-height:24px}
+.err{color:var(--danger)}
+.bar{display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px}
+.count{color:var(--muted);font-size:14px;margin:4px 2px 10px}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
+.info{flex:1;min-width:0}
+.name{font-weight:800}
+.plate{font-weight:600;color:var(--muted);font-size:14px}
+.dest{display:inline-block;margin-top:4px;padding:1px 10px;background:var(--sign);color:#1a1400;font-weight:800;border-radius:6px;direction:ltr}
+.time{color:var(--muted);font-size:13px;margin-top:2px;direction:ltr;text-align:right}
+.del{flex:none;border:0;background:transparent;color:var(--danger);font:inherit;font-weight:600;cursor:pointer;padding:4px 8px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1><i></i>تۆماری ئۆتۆمبێل</h1>
+<div class="tabs" role="tablist">
+  <button role="tab" id="t1" aria-selected="true">تۆمارکردن</button>
+  <button role="tab" id="t2" aria-selected="false">گەڕان (<span id="n">0</span>)</button>
+</div>
+
+<section id="p1" class="card">
+  <label for="cname">ناوی ئۆتۆمبێل</label>
+  <input id="cname" placeholder="نموونە: تۆیۆتا کەمری" autocomplete="off">
+  <label for="color">ڕەنگ</label>
+  <select id="color"></select>
+  <input id="color2" placeholder="ڕەنگەکە بنووسە" hidden style="margin-top:8px">
+  <label for="plate">ژمارەی تابلۆ (ئارەزوومەندانە)</label>
+  <input id="plate" placeholder="نموونە: 12 ABC 345" autocomplete="off">
+  <div class="row">
+    <div><label for="b">عیمارە</label><select id="b"></select></div>
+    <div><label for="f">نهۆم</label><select id="f"></select></div>
+    <div><label for="a">شوقە</label><select id="a"></select></div>
+  </div>
+  <button class="save" id="save">پاشەکەوتکردن</button>
+  <div class="msg" id="msg" role="status"></div>
+</section>
+
+<section id="p2" hidden>
+  <div class="bar">
+    <input id="q" type="search" placeholder="گەڕان: ناو، ڕەنگ، تابلۆ، A3-12-05" autocomplete="off">
+    <select id="fb" aria-label="عیمارە"></select>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+</section>
+</div>
+
+<script>
+var COLORS=[["سپی","#ffffff"],["ڕەش","#111111"],["خۆڵەمێشی","#8a8f98"],["زیوی","#c3c8d0"],["سوور","#d32f2f"],["شین","#1565c0"],["سەوز","#2e7d32"],["زەرد","#f9c900"],["پرتەقاڵی","#ef6c00"],["قاوەیی","#6d4c41"],["زێڕین","#c9a227"],["مۆر","#7b1fa2"]];
+var BUILD=["A1","A2","A3","A4","A5"],KEY="car-registry-v1",cars=[];
+function $(i){return document.getElementById(i)}
+function load(){try{cars=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){cars=[]}if(!Array.isArray(cars))cars=[]}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(cars));return true}catch(e){return false}}
+function opt(s,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o)}
+function pad(n){return (n<10?"0":"")+n}
+function init(){
+  COLORS.forEach(function(c){opt($("color"),c[0],c[0])});opt($("color"),"__other","ڕەنگی تر...");
+  BUILD.forEach(function(b){opt($("b"),b,b)});
+  for(var i=1;i<=25;i++)opt($("f"),i,i);
+  opt($("fb"),"","هەموو");BUILD.forEach(function(b){opt($("fb"),b,b)});
+  fillApts();
+}
+function fillApts(){
+  var f=+$("f").value,max=f===25?4:8,a=$("a");a.innerHTML="";
+  for(var i=1;i<=max;i++)opt(a,pad(i),pad(i));
+}
+function colorHex(n){for(var i=0;i<COLORS.length;i++)if(COLORS[i][0]===n)return COLORS[i][1];return "transparent"}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return String(s).toLowerCase().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776})}
+function fmt(t){var d=new Date(t);return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function dest(c){return c.b+"-"+c.f+"-"+c.a}
+function msg(t,bad){var m=$("msg");m.textContent=t;m.className="msg"+(bad?" err":"")}
+function save(){
+  var name=$("cname").value.trim(),color=$("color").value==="__other"?$("color2").value.trim():$("color").value;
+  if(!name){msg("ناوی ئۆتۆمبێل بنووسە",1);$("cname").focus();return}
+  if(!color){msg("ڕەنگ بنووسە",1);$("color2").focus();return}
+  cars.unshift({id:Date.now()+""+Math.floor(Math.random()*1000),name:name,color:color,plate:$("plate").value.trim(),b:$("b").value,f:$("f").value,a:$("a").value,t:Date.now()});
+  if(!store()){msg("پاشەکەوت نەکرا، بیرگە پڕە یان قەدەغەکراوە",1);return}
+  msg("پاشەکەوت کرا: "+name+" - "+dest(cars[0]));
+  $("cname").value="";$("plate").value="";$("color2").value="";$("cname").focus();
+  render();
+}
+function render(){
+  $("n").textContent=cars.length;
+  var q=norm($("q").value).trim(),fb=$("fb").value;
+  var res=cars.filter(function(c){
+    if(fb&&c.b!==fb)return false;
+    if(!q)return true;
+    var hay=norm([c.name,c.color,c.plate,dest(c),c.b+" "+c.f+" "+c.a,"نهۆم "+c.f].join(" "));
+    return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1});
+  });
+  $("count").textContent=res.length+" ئۆتۆمبێل"+(q||fb?" (لە کۆی "+cars.length+")":"");
+  var h="";
+  res.forEach(function(c){
+    h+='<div class="item"><span class="dot" style="background:'+colorHex(c.color)+'"></span><div class="info"><div class="name">'+esc(c.name)+' - '+esc(c.color)+'</div>'+(c.plate?'<div class="plate">تابلۆ: '+esc(c.plate)+'</div>':'')+'<span class="dest">'+esc(c.b)+' / '+esc(c.f)+' / '+esc(c.a)+'</span><div class="time">'+fmt(c.t)+'</div></div><button class="del" data-id="'+c.id+'">سڕینەوە</button></div>';
+  });
+  $("list").innerHTML=h||'<div class="empty">'+(cars.length?"هیچ ئەنجامێک نەدۆزرایەوە":"هێشتا هیچ ئۆتۆمبێلێک تۆمار نەکراوە")+'</div>';
+}
+function tab(n){
+  $("p1").hidden=n!==1;$("p2").hidden=n!==2;
+  $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);
+  if(n===2)render();
+}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+$("f").onchange=fillApts;
+$("color").onchange=function(){var o=$("color").value==="__other";$("color2").hidden=!o;if(o)$("color2").focus()};
+$("save").onclick=save;
+$("q").oninput=render;$("fb").onchange=render;
+$("list").onclick=function(e){
+  var id=e.target.getAttribute&&e.target.getAttribute("data-id");if(!id)return;
+  if(!confirm("دڵنیایت لە سڕینەوەی ئەم ئۆتۆمبێلە؟"))return;
+  cars=cars.filter(function(c){return c.id!==id});store();render();
+};
+load();init();render();
+</script>
+</body>
+</html>
